@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Notes · 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS — LIGHT + DARK
+══════════════════════════════════════════ */
+:root {
+  --bg:             #F7F6F2;
+  --surface:        #FFFFFF;
+  --surface2:       #EFEDE8;
+  --surface3:       #E8E5DF;
+  --border:         #E2DFD8;
+  --border-strong:  #CCC9C1;
+  --text-primary:   #1A1916;
+  --text-secondary: #6B6860;
+  --text-muted:     #A09E98;
+  --accent:         #1A1916;
+  --accent-inv:     #F7F6F2;
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:  0 4px 16px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg:  0 20px 60px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.06);
+  --shadow-fab: 0 8px 24px rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.12);
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px;
+  --font-serif: 'DM Serif Display', Georgia, serif;
+  --font-sans:  'DM Sans', -apple-system, sans-serif;
+  /* Note tints */
+  --tint-none:   #FFFFFF;
+  --tint-sage:   #EBF4EF;
+  --tint-blush:  #FDEEF1;
+  --tint-sky:    #EAF1FC;
+  --tint-honey:  #FDF5E4;
+  --tint-lavender:#F0ECFB;
+  /* Tag colors */
+  --tag-work-bg:#E8F0FF;    --tag-work-tx:#3B5CC4;
+  --tag-personal-bg:#FFECEE;--tag-personal-tx:#C0415A;
+  --tag-ideas-bg:#F2ECFF;   --tag-ideas-tx:#6B3FC4;
+  --tag-todo-bg:#E6F7EE;    --tag-todo-tx:#297A4E;
+  --tag-journal-bg:#FFF4E0; --tag-journal-tx:#B06B00;
+}
+[data-theme="dark"] {
+  --bg:             #141412;
+  --surface:        #1E1D1B;
+  --surface2:       #252421;
+  --surface3:       #2D2C29;
+  --border:         #323028;
+  --border-strong:  #3E3C38;
+  --text-primary:   #F0EDE8;
+  --text-secondary: #9E9B94;
+  --text-muted:     #5E5C57;
+  --accent:         #F0EDE8;
+  --accent-inv:     #141412;
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.2);
+  --shadow-md:  0 4px 16px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.2);
+  --shadow-lg:  0 20px 60px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.3);
+  --shadow-fab: 0 8px 24px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.3);
+  --tint-none:   #1E1D1B;
+  --tint-sage:   #1A2420;
+  --tint-blush:  #261A1D;
+  --tint-sky:    #181F2A;
+  --tint-honey:  #261F0F;
+  --tint-lavender:#1E1929;
+  --tag-work-bg:#1A2140;    --tag-work-tx:#8AAAF0;
+  --tag-personal-bg:#2A1520;--tag-personal-tx:#F08AA0;
+  --tag-ideas-bg:#1E1535;   --tag-ideas-tx:#B08AF0;
+  --tag-todo-bg:#0F2218;    --tag-todo-tx:#6AD49A;
+  --tag-journal-bg:#251A05; --tag-journal-tx:#F0C070;
+}
+
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);
+  font-family:var(--font-sans);font-size:16px;color:var(--text-primary);
+  -webkit-font-smoothing:antialiased}
+
+/* ── APP SHELL ── */
+#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  max-width:430px;margin:0 auto;position:relative;background:var(--bg)}
+@media(min-width:430px){
+  #app{border-left:1px solid var(--border);border-right:1px solid var(--border);box-shadow:var(--shadow-lg)}
+}
+
+/* ── VIEWS ── */
+.view{display:none;flex-direction:column;flex:1;overflow:hidden}
+.view.active{display:flex}
+
+/* ══════════════════════════════════════════
+   LIST VIEW
+══════════════════════════════════════════ */
+#list-header{padding:48px 1% 8px;background:var(--bg);flex-shrink:0}
+
+.header-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.app-title{font-family:var(--font-serif);font-size:30px;font-weight:400;
+  color:var(--text-primary);line-height:1.1;letter-spacing:-.5px}
+.app-subtitle{font-size:11px;font-weight:500;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--text-muted);margin-top:2px}
+.header-actions{display:flex;gap:6px;align-items:center}
+
+/* Icon buttons */
+.icon-btn{width:36px;height:36px;border:none;background:var(--surface);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:var(--shadow-sm);transition:all .15s ease;color:var(--text-primary);flex-shrink:0}
+.icon-btn:active{transform:scale(.92);background:var(--surface2)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.active-state{background:var(--text-primary)}
+.icon-btn.active-state svg{color:var(--accent-inv)}
+
+/* Search */
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;color:var(--text-muted);pointer-events:none}
+.search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:var(--surface3);border:none;border-radius:50%;width:20px;height:20px;
+  display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted)}
+.search-clear.visible{display:flex}
+.search-clear svg{width:11px;height:11px}
+#search-input{width:100%;height:40px;padding:0 36px 0 38px;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:10px;font-family:var(--font-sans);
+  font-size:14px;color:var(--text-primary);outline:none;transition:border-color .15s}
+#search-input:focus{border-color:var(--border-strong)}
+#search-input::placeholder{color:var(--text-muted)}
+
+/* Sort + filter row */
+.controls-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+
+.sort-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;
+  background:var(--surface);border:1.5px solid var(--border);border-radius:8px;
+  font-family:var(--font-sans);font-size:12px;font-weight:500;color:var(--text-secondary);
+  cursor:pointer;flex-shrink:0;transition:all .15s;white-space:nowrap}
+.sort-btn svg{width:13px;height:13px}
+.sort-btn:active{background:var(--surface2)}
+
+/* Tag filter chips */
+.tag-filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;flex:1}
+.tag-filter-row::-webkit-scrollbar{display:none}
+.filter-chip{flex-shrink:0;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;
+  cursor:pointer;border:1.5px solid var(--border);transition:all .15s;
+  background:var(--surface);color:var(--text-secondary)}
+.filter-chip:active{transform:scale(.95)}
+.filter-chip.active{background:var(--text-primary);color:var(--accent-inv);border-color:var(--text-primary)}
+.chip-count{font-size:10px;opacity:.7;margin-left:2px}
+
+/* Note count */
+.note-count{font-size:12px;color:var(--text-muted);padding:4px 1% 6px;flex-shrink:0}
+
+/* Notes list */
+#notes-list{flex:1;overflow-y:auto;padding:0 1% 100px;scrollbar-width:none}
+#notes-list::-webkit-scrollbar{display:none}
+
+/* Empty state */
+#empty-state{display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 20px;gap:12px;text-align:center}
+#empty-state svg{width:52px;height:52px;color:var(--border)}
+#empty-state h3{font-family:var(--font-serif);font-size:22px;font-weight:400;color:var(--text-secondary)}
+#empty-state p{font-size:14px;color:var(--text-muted);max-width:220px;line-height:1.5}
+
+/* Note card — with swipe */
+.card-wrapper{position:relative;margin-bottom:8px;overflow:hidden;border-radius:var(--radius-md)}
+.card-delete-bg{position:absolute;inset:0;background:#C0415A;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:20px;
+  border-radius:var(--radius-md)}
+.card-delete-bg span{color:#fff;font-size:13px;font-weight:600;letter-spacing:.3px}
+.card-delete-bg svg{width:20px;height:20px;color:#fff;margin-left:6px}
+
+.note-card{position:relative;padding:14px 15px;cursor:pointer;
+  border:1.5px solid transparent;transition:transform .08s ease,background .15s,border-color .15s;
+  border-radius:var(--radius-md);overflow:hidden;animation:cardIn .25s ease both;
+  touch-action:pan-y;user-select:none;will-change:transform}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.note-card:active{filter:brightness(.97)}
+.note-card.pinned{border-color:var(--border-strong)}
+.note-card .pin-dot{position:absolute;top:10px;right:10px;width:6px;height:6px;
+  border-radius:50%;background:var(--text-primary)}
+
+/* Note tint backgrounds */
+.note-card[data-tint="none"]    {background:var(--tint-none)}
+.note-card[data-tint="sage"]    {background:var(--tint-sage)}
+.note-card[data-tint="blush"]   {background:var(--tint-blush)}
+.note-card[data-tint="sky"]     {background:var(--tint-sky)}
+.note-card[data-tint="honey"]   {background:var(--tint-honey)}
+.note-card[data-tint="lavender"]{background:var(--tint-lavender)}
+
+.card-meta{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.card-date{font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:.2px;flex-shrink:0}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap}
+
+.tag-pill{display:inline-block;padding:2px 7px;border-radius:20px;
+  font-size:10px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.tag-work    {background:var(--tag-work-bg);    color:var(--tag-work-tx)}
+.tag-personal{background:var(--tag-personal-bg);color:var(--tag-personal-tx)}
+.tag-ideas   {background:var(--tag-ideas-bg);   color:var(--tag-ideas-tx)}
+.tag-todo    {background:var(--tag-todo-bg);     color:var(--tag-todo-tx)}
+.tag-journal {background:var(--tag-journal-bg);  color:var(--tag-journal-tx)}
+
+.card-title{font-family:var(--font-serif);font-size:16px;font-weight:400;
+  color:var(--text-primary);line-height:1.3;margin-bottom:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.card-preview{font-size:13px;color:var(--text-secondary);line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* FAB */
+#fab{position:absolute;bottom:28px;right:1%;width:54px;height:54px;
+  background:var(--text-primary);border:none;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:var(--shadow-fab);transition:transform .2s ease,box-shadow .2s;z-index:10}
+#fab:active{transform:scale(.92)}
+#fab svg{width:24px;height:24px;color:var(--accent-inv)}
+
+/* ══════════════════════════════════════════
+   EDITOR VIEW
+══════════════════════════════════════════ */
+#editor-view{background:var(--surface)}
+
+#editor-header{display:flex;align-items:center;gap:8px;
+  padding:52px 1% 10px;background:var(--surface);
+  border-bottom:1px solid var(--border);flex-shrink:0}
+
+.back-btn{display:flex;align-items:center;gap:4px;background:none;border:none;
+  font-family:var(--font-sans);font-size:15px;font-weight:500;color:var(--text-primary);
+  cursor:pointer;padding:4px 0;flex-shrink:0}
+.back-btn svg{width:20px;height:20px}
+
+.editor-actions{margin-left:auto;display:flex;gap:4px}
+
+/* Editor meta bar */
+#editor-meta{display:flex;align-items:center;justify-content:space-between;
+  padding:6px 1% 0;flex-shrink:0}
+#editor-ts{font-size:11px;color:var(--text-muted);font-weight:400;letter-spacing:.1px}
+#word-count{font-size:11px;color:var(--text-muted);font-weight:500;letter-spacing:.2px}
+
+/* Tags row */
+#editor-tags-row{flex-shrink:0;padding:10px 1% 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag-label{font-size:10px;font-weight:500;color:var(--text-muted);
+  letter-spacing:.5px;text-transform:uppercase;margin-right:2px}
+.editor-tag{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;
+  cursor:pointer;border:1.5px solid transparent;transition:all .15s;opacity:.4}
+.editor-tag.active{opacity:1}
+.editor-tag:active{transform:scale(.94)}
+
+/* Tint picker */
+#tint-row{flex-shrink:0;padding:10px 1% 0;display:flex;align-items:center;gap:8px}
+.tint-label{font-size:10px;font-weight:500;color:var(--text-muted);
+  letter-spacing:.5px;text-transform:uppercase}
+.tint-swatches{display:flex;gap:7px}
+.tint-swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;
+  border:2px solid var(--border);transition:all .15s;flex-shrink:0}
+.tint-swatch.selected{border-color:var(--text-primary);transform:scale(1.18)}
+.tint-swatch:active{transform:scale(.9)}
+
+/* Editor body */
+#editor-body{flex:1;overflow-y:auto;padding:14px 1% 80px;
+  display:flex;flex-direction:column;scrollbar-width:none}
+#editor-body::-webkit-scrollbar{display:none}
+
+#note-title{font-family:var(--font-serif);font-size:26px;font-weight:400;
+  color:var(--text-primary);border:none;outline:none;background:transparent;
+  width:100%;line-height:1.2;padding:0 0 12px;letter-spacing:-.4px;
+  resize:none;overflow:hidden;min-height:40px}
+#note-title::placeholder{color:var(--border)}
+
+.editor-divider{height:1px;background:var(--border);margin:0 0 14px}
+
+#note-content{font-family:var(--font-sans);font-size:15px;line-height:1.65;
+  color:var(--text-primary);border:none;outline:none;background:transparent;
+  width:100%;min-height:240px;resize:none;flex:1}
+#note-content::placeholder{color:var(--text-muted)}
+
+/* Save indicator */
+#save-indicator{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  background:var(--text-primary);color:var(--accent-inv);font-size:11px;font-weight:500;
+  padding:5px 14px;border-radius:20px;opacity:0;transition:opacity .3s;
+  pointer-events:none;white-space:nowrap;letter-spacing:.3px;z-index:20}
+#save-indicator.show{opacity:1}
+
+/* ══════════════════════════════════════════
+   SORT DROPDOWN
+══════════════════════════════════════════ */
+#sort-dropdown{position:absolute;top:0;left:0;right:0;bottom:0;z-index:80;
+  display:none;align-items:flex-start;justify-content:flex-start;padding-top:160px}
+#sort-dropdown.open{display:flex}
+.sort-menu{background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--radius-md);box-shadow:var(--shadow-md);overflow:hidden;
+  min-width:180px;margin-left:1%}
+.sort-option{display:flex;align-items:center;gap:10px;padding:12px 16px;
+  font-size:14px;font-weight:400;color:var(--text-primary);cursor:pointer;
+  border-bottom:1px solid var(--border);transition:background .12s;background:none;
+  border-left:none;border-right:none;border-top:none;width:100%;text-align:left;
+  font-family:var(--font-sans)}
+.sort-option:last-child{border-bottom:none}
+.sort-option:active{background:var(--surface2)}
+.sort-option svg{width:16px;height:16px;color:var(--text-muted)}
+.sort-option.active-sort{color:var(--text-primary);font-weight:600}
+.sort-option.active-sort svg{color:var(--text-primary)}
+#sort-backdrop{position:absolute;inset:0;z-index:79;display:none}
+#sort-backdrop.open{display:block}
+
+/* ══════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════ */
+.modal-overlay{position:absolute;inset:0;background:rgba(10,10,8,.45);
+  backdrop-filter:blur(4px);display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:100}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{background:var(--surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  padding:20px 1% 40px;width:100%;transform:translateY(20px);transition:transform .25s ease}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.modal-title{font-family:var(--font-serif);font-size:20px;margin-bottom:16px;color:var(--text-primary)}
+.modal-action{display:flex;align-items:center;gap:12px;padding:13px 0;
+  border-bottom:1px solid var(--border);cursor:pointer;font-size:15px;color:var(--text-primary);
+  background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;
+  font-family:var(--font-sans);transition:opacity .15s}
+.modal-action:last-child{border-bottom:none}
+.modal-action:active{opacity:.6}
+.modal-action svg{width:20px;height:20px;color:var(--text-secondary);flex-shrink:0}
+.modal-action.danger{color:#C0415A}
+.modal-action.danger svg{color:#C0415A}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+#toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%) translateY(0);
+  background:var(--text-primary);color:var(--accent-inv);font-size:13px;font-weight:500;
+  padding:8px 18px;border-radius:20px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:200;letter-spacing:.2px}
+#toast.show{opacity:1}
+#toast .undo-link{margin-left:10px;font-weight:700;text-decoration:underline;cursor:pointer;
+  color:var(--accent-inv);background:none;border:none;font-family:var(--font-sans);
+  font-size:13px;padding:0}
+
+/* Highlight */
+.highlight{background:#FFF3A3;border-radius:2px}
+[data-theme="dark"] .highlight{background:#5A4E0A}
+
+/* Scrollbar */
+*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════════════ LIST VIEW ══════════════════════ -->
+<div id="list-view" class="view active">
+  <div id="list-header">
+    <div class="header-row">
+      <div>
+        <div class="app-title">Notes</div>
+        <div class="app-subtitle">2026 Edition</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="export-btn" title="Export all notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-btn" title="Toggle dark mode">
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="theme-icon-sun" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="search-input" placeholder="Search notes…" autocomplete="off"/>
+      <button class="search-clear" id="search-clear">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="controls-row">
+      <button class="sort-btn" id="sort-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>
+        <span id="sort-label">Recent</span>
+      </button>
+      <div class="tag-filter-row" id="tag-filter-row">
+        <div class="filter-chip active" data-tag="all">All <span class="chip-count" id="count-all"></span></div>
+        <div class="filter-chip" data-tag="work">Work <span class="chip-count" id="count-work"></span></div>
+        <div class="filter-chip" data-tag="personal">Personal <span class="chip-count" id="count-personal"></span></div>
+        <div class="filter-chip" data-tag="ideas">Ideas <span class="chip-count" id="count-ideas"></span></div>
+        <div class="filter-chip" data-tag="todo">To-Do <span class="chip-count" id="count-todo"></span></div>
+        <div class="filter-chip" data-tag="journal">Journal <span class="chip-count" id="count-journal"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-count" id="note-count"></div>
+
+  <div id="notes-list">
+    <div id="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <h3>No notes yet</h3>
+      <p>Tap + to write your first note</p>
+    </div>
+  </div>
+
+  <button id="fab" aria-label="New note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+</div>
+
+<!-- Sort dropdown (inside list-view layer) -->
+<div id="sort-backdrop"></div>
+<div id="sort-dropdown">
+  <div class="sort-menu">
+    <button class="sort-option active-sort" data-sort="recent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Last Modified
+    </button>
+    <button class="sort-option" data-sort="created">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Date Created
+    </button>
+    <button class="sort-option" data-sort="alpha">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="9" y2="18"/></svg>
+      Alphabetical
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════ EDITOR VIEW ══════════════════════ -->
+<div id="editor-view" class="view">
+  <div id="editor-header">
+    <button class="back-btn" id="back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Notes
+    </button>
+    <div class="editor-actions">
+      <button class="icon-btn" id="pin-btn" title="Pin note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </button>
+      <button class="icon-btn" id="more-btn" title="More options">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="editor-meta">
+    <div id="editor-ts">—</div>
+    <div id="word-count">0 words</div>
+  </div>
+
+  <div id="editor-tags-row">
+    <span class="tag-label">Tag:</span>
+    <div class="editor-tag tag-work"     data-tag="work">Work</div>
+    <div class="editor-tag tag-personal" data-tag="personal">Personal</div>
+    <div class="editor-tag tag-ideas"    data-tag="ideas">Ideas</div>
+    <div class="editor-tag tag-todo"     data-tag="todo">To-Do</div>
+    <div class="editor-tag tag-journal"  data-tag="journal">Journal</div>
+  </div>
+
+  <div id="tint-row">
+    <span class="tint-label">Color:</span>
+    <div class="tint-swatches">
+      <div class="tint-swatch selected" data-tint="none"     style="background:#E8E5DF" title="None"></div>
+      <div class="tint-swatch"          data-tint="sage"     style="background:#C8E6D0" title="Sage"></div>
+      <div class="tint-swatch"          data-tint="blush"    style="background:#F7C5CF" title="Blush"></div>
+      <div class="tint-swatch"          data-tint="sky"      style="background:#B8D4F5" title="Sky"></div>
+      <div class="tint-swatch"          data-tint="honey"    style="background:#F5DFA0" title="Honey"></div>
+      <div class="tint-swatch"          data-tint="lavender" style="background:#D4C4F5" title="Lavender"></div>
+    </div>
+  </div>
+
+  <div id="editor-body">
+    <textarea id="note-title"   placeholder="Title"          rows="1" spellcheck="true"></textarea>
+    <div class="editor-divider"></div>
+    <textarea id="note-content" placeholder="Start writing…" spellcheck="true"></textarea>
+  </div>
+
+  <div id="save-indicator">Saved</div>
+</div>
+
+<!-- ══════════════════════ MORE MODAL ══════════════════════ -->
+<div class="modal-overlay" id="more-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Note Options</div>
+    <button class="modal-action" id="modal-pin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span id="modal-pin-label">Pin Note</span>
+    </button>
+    <button class="modal-action" id="modal-duplicate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Duplicate Note
+    </button>
+    <button class="modal-action" id="modal-export-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export this note
+    </button>
+    <button class="modal-action" id="modal-copy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Copy to clipboard
+    </button>
+    <button class="modal-action danger" id="modal-delete">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      Delete Note
+    </button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   STORAGE
+══════════════════════════════════════════ */
+const STORAGE_KEY  = 'notes2026_v3';
+const THEME_KEY    = 'notes2026_theme';
+const SORT_KEY     = 'notes2026_sort';
+
+function loadNotes() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; }
+}
+function saveNotes(n) { localStorage.setItem(STORAGE_KEY, JSON.stringify(n)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* ══════════════════════════════════════════
+   DATE HELPERS
+══════════════════════════════════════════ */
+function relDate(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000)   return 'Just now';
+  if (diff < 3600000) return `${Math.floor(diff/60000)}m ago`;
+  const d = new Date(ts), now = new Date();
+  if (diff < 86400000) return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  if (diff < 604800000) return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+  return d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+function fullDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString([],{weekday:'short',year:'numeric',month:'short',day:'numeric'})
+    + ' · ' + d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let notes       = loadNotes();
+let currentId   = null;
+let filterTag   = 'all';
+let searchQuery = '';
+let sortMode    = localStorage.getItem(SORT_KEY) || 'recent';
+let saveTimer   = null;
+let saveIndTimer = null;
+let undoTimer   = null;
+let undoStack   = null; // {note, index}
+let tsInterval  = null;
+
+/* ══════════════════════════════════════════
+   DOM REFS
+══════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const listView     = $('list-view');
+const editorView   = $('editor-view');
+const notesList    = $('notes-list');
+const emptyState   = $('empty-state');
+const noteCount    = $('note-count');
+const searchInput  = $('search-input');
+const searchClear  = $('search-clear');
+const tagFilterRow = $('tag-filter-row');
+const fab          = $('fab');
+const backBtn      = $('back-btn');
+const noteTitle    = $('note-title');
+const noteContent  = $('note-content');
+const editorTs     = $('editor-ts');
+const wordCount    = $('word-count');
+const editorTagsRow= $('editor-tags-row');
+const tintRow      = $('tint-row');
+const saveInd      = $('save-indicator');
+const pinBtn       = $('pin-btn');
+const moreBtn      = $('more-btn');
+const moreModal    = $('more-modal');
+const modalPin     = $('modal-pin');
+const modalPinLabel= $('modal-pin-label');
+const modalDelete  = $('modal-delete');
+const modalDup     = $('modal-duplicate');
+const modalExport  = $('modal-export-note');
+const modalCopy    = $('modal-copy');
+const exportBtn    = $('export-btn');
+const themeBtn     = $('theme-btn');
+const themeMoon    = $('theme-icon-moon');
+const themeSun     = $('theme-icon-sun');
+const sortBtn      = $('sort-btn');
+const sortLabel    = $('sort-label');
+const sortDropdown = $('sort-dropdown');
+const sortBackdrop = $('sort-backdrop');
+const toast        = $('toast');
+
+/* ══════════════════════════════════════════
+   THEME
+══════════════════════════════════════════ */
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  themeMoon.style.display = dark ? 'none' : '';
+  themeSun.style.display  = dark ? '' : 'none';
+  localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+}
+const savedTheme = localStorage.getItem(THEME_KEY);
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  applyTheme(!isDark);
+});
+
+/* ══════════════════════════════════════════
+   SORT
+══════════════════════════════════════════ */
+const SORT_LABELS = { recent: 'Recent', created: 'Created', alpha: 'A–Z' };
+
+function applySort(mode) {
+  sortMode = mode;
+  localStorage.setItem(SORT_KEY, mode);
+  sortLabel.textContent = SORT_LABELS[mode];
+  document.querySelectorAll('.sort-option').forEach(el => {
+    el.classList.toggle('active-sort', el.dataset.sort === mode);
+  });
+  closeSortDropdown();
+  renderList();
+}
+applySort(sortMode); // init label
+
+sortBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const open = sortDropdown.classList.contains('open');
+  if (open) { closeSortDropdown(); } else { openSortDropdown(); }
+});
+function openSortDropdown()  { sortDropdown.classList.add('open'); sortBackdrop.classList.add('open'); }
+function closeSortDropdown() { sortDropdown.classList.remove('open'); sortBackdrop.classList.remove('open'); }
+sortBackdrop.addEventListener('click', closeSortDropdown);
+document.querySelectorAll('.sort-option').forEach(el => {
+  el.addEventListener('click', () => applySort(el.dataset.sort));
+});
+
+/* ══════════════════════════════════════════
+   TAG COUNTS
+══════════════════════════════════════════ */
+function updateTagCounts() {
+  const tags = ['work','personal','ideas','todo','journal'];
+  $('count-all').textContent = notes.length ? `(${notes.length})` : '';
+  tags.forEach(t => {
+    const el = $('count-' + t);
+    if (!el) return;
+    const n = notes.filter(note => note.tags && note.tags.includes(t)).length;
+    el.textContent = n ? `(${n})` : '';
+  });
+}
+
+/* ══════════════════════════════════════════
+   RENDER LIST
+══════════════════════════════════════════ */
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escReg(s) { return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function cap(s)    { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function renderList() {
+  updateTagCounts();
+
+  let filtered = [...notes];
+  if (filterTag !== 'all') filtered = filtered.filter(n => n.tags && n.tags.includes(filterTag));
+  if (searchQuery.trim()) {
+    const q = searchQuery.toLowerCase();
+    filtered = filtered.filter(n =>
+      (n.title||'').toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q)
+    );
+  }
+
+  // Sort
+  if (sortMode === 'alpha') {
+    filtered.sort((a,b) => (a.title||'').localeCompare(b.title||''));
+  } else if (sortMode === 'created') {
+    filtered.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+  } else {
+    filtered.sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  }
+  // Pinned always first
+  filtered.sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0));
+
+  // Remove existing cards
+  notesList.querySelectorAll('.card-wrapper').forEach(c => c.remove());
+
+  if (filtered.length === 0) {
+    emptyState.style.display = 'flex';
+    noteCount.textContent = '';
+    return;
+  }
+  emptyState.style.display = 'none';
+  noteCount.textContent = `${filtered.length} note${filtered.length !== 1 ? 's' : ''}`;
+
+  filtered.forEach((note, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'card-wrapper';
+    wrapper.style.animationDelay = `${i * 28}ms`;
+
+    // Delete background
+    const delBg = document.createElement('div');
+    delBg.className = 'card-delete-bg';
+    delBg.innerHTML = `<span>Delete</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+
+    const card = document.createElement('div');
+    card.className = 'note-card' + (note.pinned ? ' pinned' : '');
+    card.dataset.id   = note.id;
+    card.dataset.tint = note.tint || 'none';
+    card.style.animationDelay = `${i * 28}ms`;
+
+    const titleText   = note.title || 'Untitled';
+    const contentLines = (note.content || '').split('\n').filter(l => l.trim());
+    const previewText  = contentLines[0] || '';
+
+    let tagsHtml = (note.tags||[]).map(t => `<span class="tag-pill tag-${t}">${cap(t)}</span>`).join('');
+
+    let ht = escHtml(titleText);
+    let hp = escHtml(previewText);
+    if (searchQuery.trim()) {
+      const re = new RegExp(`(${escReg(searchQuery.trim())})`, 'gi');
+      ht = ht.replace(re, '<mark class="highlight">$1</mark>');
+      hp = hp.replace(re, '<mark class="highlight">$1</mark>');
+    }
+
+    card.innerHTML = `
+      ${note.pinned ? '<div class="pin-dot"></div>' : ''}
+      <div class="card-meta">
+        <span class="card-date">${relDate(note.updatedAt)}</span>
+        <div class="card-tags">${tagsHtml}</div>
+      </div>
+      <div class="card-title">${ht}</div>
+      ${previewText ? `<div class="card-preview">${hp}</div>` : ''}
+    `;
+
+    card.addEventListener('click', () => openNote(note.id));
+
+    // Swipe to delete
+    attachSwipeDelete(wrapper, card, note.id);
+
+    wrapper.appendChild(delBg);
+    wrapper.appendChild(card);
+    notesList.appendChild(wrapper);
+  });
+}
+
+/* ══════════════════════════════════════════
+   SWIPE TO DELETE
+══════════════════════════════════════════ */
+function attachSwipeDelete(wrapper, card, noteId) {
+  let startX = 0, startY = 0, curX = 0;
+  let swiping = false, verticalScroll = false;
+  const THRESHOLD = 90;
+
+  function onStart(e) {
+    const t = e.touches ? e.touches[0] : e;
+    startX = t.clientX; startY = t.clientY;
+    curX = 0; swiping = false; verticalScroll = false;
+    card.style.transition = 'none';
+  }
+
+  function onMove(e) {
+    const t = e.touches ? e.touches[0] : e;
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+
+    if (!swiping && !verticalScroll) {
+      if (Math.abs(dy) > Math.abs(dx)) { verticalScroll = true; return; }
+      if (Math.abs(dx) > 5) swiping = true;
+    }
+    if (verticalScroll) return;
+    if (!swiping) return;
+
+    if (dx > 0) return; // only left swipe
+    e.preventDefault();
+    curX = dx;
+    const clamped = Math.max(dx, -THRESHOLD - 30);
+    card.style.transform = `translateX(${clamped}px)`;
+  }
+
+  function onEnd() {
+    card.style.transition = 'transform .22s ease';
+    if (Math.abs(curX) >= THRESHOLD) {
+      card.style.transform = `translateX(-100%)`;
+      setTimeout(() => {
+        swipeDelete(noteId, wrapper);
+      }, 180);
+    } else {
+      card.style.transform = 'translateX(0)';
+    }
+    swiping = false;
+  }
+
+  card.addEventListener('touchstart', onStart, { passive: true });
+  card.addEventListener('touchmove',  onMove,  { passive: false });
+  card.addEventListener('touchend',   onEnd,   { passive: true });
+}
+
+function swipeDelete(id, wrapperEl) {
+  const idx  = notes.findIndex(n => n.id === id);
+  if (idx === -1) return;
+  const note = notes[idx];
+  undoStack  = { note: JSON.parse(JSON.stringify(note)), index: idx };
+  notes.splice(idx, 1);
+  saveNotes(notes);
+
+  if (wrapperEl) {
+    wrapperEl.style.maxHeight = wrapperEl.offsetHeight + 'px';
+    wrapperEl.style.transition = 'max-height .2s ease, opacity .2s ease, margin .2s ease';
+    wrapperEl.style.opacity = '0';
+    setTimeout(() => {
+      wrapperEl.style.maxHeight = '0';
+      wrapperEl.style.marginBottom = '0';
+    }, 10);
+    setTimeout(() => wrapperEl.remove(), 220);
+  }
+
+  updateTagCounts();
+  noteCount.textContent = `${notes.length} note${notes.length !== 1 ? 's' : ''}`;
+  if (!notes.length) emptyState.style.display = 'flex';
+
+  showToastUndo('Note deleted');
+}
+
+/* ══════════════════════════════════════════
+   UNDO DELETE
+══════════════════════════════════════════ */
+function doUndo() {
+  if (!undoStack) return;
+  const { note, index } = undoStack;
+  notes.splice(index, 0, note);
+  saveNotes(notes);
+  undoStack = null;
+  clearTimeout(undoTimer);
+  hideToast();
+  renderList();
+}
+
+function showToastUndo(msg) {
+  toast.innerHTML = `${escHtml(msg)} <button class="undo-link" id="undo-btn">Undo</button>`;
+  toast.classList.add('show');
+  $('undo-btn')?.addEventListener('click', doUndo);
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => { undoStack = null; hideToast(); }, 5000);
+}
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideToast, 2200);
+}
+function hideToast() { toast.classList.remove('show'); }
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+function showList() {
+  clearInterval(tsInterval);
+  editorView.classList.remove('active');
+  listView.classList.add('active');
+  currentId = null;
+  renderList();
+}
+
+function openNote(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  currentId = id;
+
+  noteTitle.value   = note.title   || '';
+  noteContent.value = note.content || '';
+  updateEditorTs(note);
+  updateWordCount();
+
+  // Tags
+  editorTagsRow.querySelectorAll('.editor-tag').forEach(el =>
+    el.classList.toggle('active', !!(note.tags && note.tags.includes(el.dataset.tag)))
+  );
+
+  // Tint
+  const tint = note.tint || 'none';
+  tintRow.querySelectorAll('.tint-swatch').forEach(el =>
+    el.classList.toggle('selected', el.dataset.tint === tint)
+  );
+  editorView.style.background = `var(--tint-${tint})`;
+  $('editor-body').style.background = 'transparent';
+
+  updatePinBtn(note.pinned);
+
+  listView.classList.remove('active');
+  editorView.classList.add('active');
+
+  // Fix textarea heights
+  requestAnimationFrame(() => {
+    autoResize(noteTitle);
+    autoResize(noteContent);
+    if (!note.title) noteTitle.focus();
+    else noteContent.focus();
+  });
+
+  // Refresh relative timestamps every 60 seconds
+  clearInterval(tsInterval);
+  tsInterval = setInterval(() => {
+    const n = notes.find(x => x.id === currentId);
+    if (n) updateEditorTs(n);
+  }, 60000);
+}
+
+function createNewNote() {
+  const note = {
+    id: uid(), title:'', content:'', tags:[], tint:'none',
+    pinned:false, createdAt:Date.now(), updatedAt:Date.now()
+  };
+  notes.unshift(note);
+  saveNotes(notes);
+  openNote(note.id);
+}
+
+function updateEditorTs(note) {
+  editorTs.textContent = fullDate(note.updatedAt || note.createdAt);
+}
+
+function updatePinBtn(pinned) {
+  pinBtn.classList.toggle('active-state', !!pinned);
+}
+
+/* ══════════════════════════════════════════
+   AUTO-RESIZE TEXTAREA
+══════════════════════════════════════════ */
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+/* ══════════════════════════════════════════
+   WORD COUNT
+══════════════════════════════════════════ */
+function updateWordCount() {
+  const text = (noteTitle.value + ' ' + noteContent.value).trim();
+  const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  const chars = (noteContent.value || '').length;
+  wordCount.textContent = `${words} word${words!==1?'s':''} · ${chars} char${chars!==1?'s':''}`;
+}
+
+/* ══════════════════════════════════════════
+   AUTO-SAVE
+══════════════════════════════════════════ */
+function triggerSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(commitSave, 600);
+}
+
+function commitSave(silent = false) {
+  clearTimeout(saveTimer);
+  const note = notes.find(n => n.id === currentId);
+  if (!note) return;
+  note.title   = noteTitle.value;
+  note.content = noteContent.value;
+  note.updatedAt = Date.now();
+  saveNotes(notes);
+  updateEditorTs(note);
+  if (!silent) showSaveIndicator();
+}
+
+function showSaveIndicator() {
+  saveInd.classList.add('show');
+  clearTimeout(saveIndTimer);
+  saveIndTimer = setTimeout(() => saveInd.classList.remove('show'), 1600);
+}
+
+/* ══════════════════════════════════════════
+   TAGS (editor)
+══════════════════════════════════════════ */
+function toggleTag(tagName) {
+  const note = notes.find(n => n.id === currentId);
+  if (!note) return;
+  if (!note.tags) note.tags = [];
+  const idx = note.tags.indexOf(tagName);
+  if (idx > -1) note.tags.splice(idx, 1); else note.tags.push(tagName);
+  saveNotes(notes);
+  showSaveIndicator();
+}
+
+/* ══════════════════════════════════════════
+   TINT (editor)
+══════════════════════════════════════════ */
+function setTint(tint) {
+  const note = notes.find(n => n.id === currentId);
+  if (!note) return;
+  note.tint = tint;
+  note.updatedAt = Date.now();
+  saveNotes(notes);
+  tintRow.querySelectorAll('.tint-swatch').forEach(el =>
+    el.classList.toggle('selected', el.dataset.tint === tint)
+  );
+  editorView.style.background = `var(--tint-${tint})`;
+  // Update card in list too
+  const card = document.querySelector(`.note-card[data-id="${currentId}"]`);
+  if (card) card.dataset.tint = tint;
+  showSaveIndicator();
+}
+
+/* ══════════════════════════════════════════
+   DELETE
+══════════════════════════════════════════ */
+function deleteCurrentNote() {
+  const idx  = notes.findIndex(n => n.id === currentId);
+  if (idx === -1) return;
+  undoStack  = { note: JSON.parse(JSON.stringify(notes[idx])), index: idx };
+  notes.splice(idx, 1);
+  saveNotes(notes);
+  closeModal();
+  showList();
+  showToastUndo('Note deleted');
+}
+
+/* ══════════════════════════════════════════
+   DUPLICATE
+══════════════════════════════════════════ */
+function duplicateCurrentNote() {
+  const note = notes.find(n => n.id === currentId);
+  if (!note) return;
+  const copy = JSON.parse(JSON.stringify(note));
+  copy.id = uid();
+  copy.title = (copy.title || 'Untitled') + ' (copy)';
+  copy.createdAt = Date.now();
+  copy.updatedAt = Date.now();
+  copy.pinned = false;
+  const idx = notes.findIndex(n => n.id === currentId);
+  notes.splice(idx + 1, 0, copy);
+  saveNotes(notes);
+  closeModal();
+  showToast('Note duplicated');
+  setTimeout(() => openNote(copy.id), 250);
+}
+
+/* ══════════════════════════════════════════
+   EXPORT
+══════════════════════════════════════════ */
+function exportAllNotes() {
+  if (!notes.length) { showToast('No notes to export'); return; }
+  let text = `NOTES — 2026\nExported: ${new Date().toLocaleString()}\n${'═'.repeat(40)}\n\n`;
+  [...notes].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0)).forEach((n,i) => {
+    text += `${i+1}. ${n.title || 'Untitled'}\n`;
+    text += `   ${fullDate(n.updatedAt || n.createdAt)}\n`;
+    if (n.tags && n.tags.length) text += `   Tags: ${n.tags.map(cap).join(', ')}\n`;
+    if (n.pinned) text += `   [PINNED]\n`;
+    text += `${'─'.repeat(36)}\n${(n.content||'(empty)').trim()}\n\n`;
+  });
+  download(text, `notes-2026-${Date.now()}.txt`);
+  showToast('All notes exported!');
+}
+
+function exportCurrentNote() {
+  const n = notes.find(x => x.id === currentId);
+  if (!n) return;
+  let text = `${n.title || 'Untitled'}\n${fullDate(n.updatedAt||n.createdAt)}\n`;
+  if (n.tags && n.tags.length) text += `Tags: ${n.tags.map(cap).join(', ')}\n`;
+  text += `${'─'.repeat(36)}\n\n${(n.content||'').trim()}`;
+  const slug = (n.title||'note').toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,30);
+  download(text, `${slug}.txt`);
+  closeModal();
+  showToast('Note exported!');
+}
+
+function copyCurrentNote() {
+  const n = notes.find(x => x.id === currentId);
+  if (!n) return;
+  navigator.clipboard.writeText(`${n.title||'Untitled'}\n\n${n.content||''}`)
+    .then(() => showToast('Copied!'))
+    .catch(() => showToast('Copy not supported'));
+  closeModal();
+}
+
+function download(text, filename) {
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([text], {type:'text/plain;charset=utf-8'})),
+    download: filename
+  });
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+/* ══════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════ */
+function openModal() {
+  const note = notes.find(n => n.id === currentId);
+  if (note) modalPinLabel.textContent = note.pinned ? 'Unpin Note' : 'Pin Note';
+  moreModal.classList.add('open');
+}
+function closeModal() { moreModal.classList.remove('open'); }
+
+/* ══════════════════════════════════════════
+   KEYBOARD SHORTCUTS
+══════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  const mod = e.metaKey || e.ctrlKey;
+  // Global
+  if (mod && e.key === 'n') { e.preventDefault(); createNewNote(); return; }
+  if (mod && e.key === 'f') { e.preventDefault(); searchInput.focus(); return; }
+  // Editor
+  if (editorView.classList.contains('active')) {
+    if (e.key === 'Escape') { e.preventDefault(); commitSave(true); showList(); return; }
+    if (mod && e.key === 's') { e.preventDefault(); commitSave(); return; }
+    if (mod && e.key === 'd') { e.preventDefault(); duplicateCurrentNote(); return; }
+  }
+});
+
+/* ══════════════════════════════════════════
+   EVENT LISTENERS
+══════════════════════════════════════════ */
+
+// FAB
+fab.addEventListener('click', createNewNote);
+
+// Back — save then return, drop empty notes
+backBtn.addEventListener('click', () => {
+  clearTimeout(saveTimer);
+  const note = notes.find(n => n.id === currentId);
+  if (note) {
+    note.title   = noteTitle.value;
+    note.content = noteContent.value;
+    note.updatedAt = Date.now();
+    if (!note.title.trim() && !note.content.trim()) {
+      notes = notes.filter(n => n.id !== currentId);
+    }
+    saveNotes(notes);
+  }
+  showList();
+});
+
+// Title
+noteTitle.addEventListener('input', () => { autoResize(noteTitle); updateWordCount(); triggerSave(); });
+noteTitle.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); noteContent.focus(); } });
+
+// Content
+noteContent.addEventListener('input', () => { autoResize(noteContent); updateWordCount(); triggerSave(); });
+
+// Pin
+pinBtn.addEventListener('click', () => {
+  const note = notes.find(n => n.id === currentId);
+  if (!note) return;
+  note.pinned = !note.pinned;
+  saveNotes(notes);
+  updatePinBtn(note.pinned);
+  showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
+});
+
+// More
+moreBtn.addEventListener('click', openModal);
+moreModal.addEventListener('click', e => { if (e.target === moreModal) closeModal(); });
+modalPin.addEventListener('click', () => {
+  const note = notes.find(n => n.id === currentId);
+  if (!note) return;
+  note.pinned = !note.pinned;
+  saveNotes(notes);
+  updatePinBtn(note.pinned);
+  closeModal();
+  showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
+});
+modalDelete.addEventListener('click', deleteCurrentNote);
+modalDup.addEventListener('click', duplicateCurrentNote);
+modalExport.addEventListener('click', exportCurrentNote);
+modalCopy.addEventListener('click', copyCurrentNote);
+
+// Export all
+exportBtn.addEventListener('click', exportAllNotes);
+
+// Search
+searchInput.addEventListener('input', e => {
+  searchQuery = e.target.value;
+  searchClear.classList.toggle('visible', !!searchQuery);
+  renderList();
+});
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchQuery = '';
+  searchClear.classList.remove('visible');
+  renderList();
+  searchInput.focus();
+});
+
+// Tag filter
+tagFilterRow.addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip');
+  if (!chip) return;
+  filterTag = chip.dataset.tag;
+  tagFilterRow.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  renderList();
+});
+
+// Editor tags
+editorTagsRow.addEventListener('click', e => {
+  const tag = e.target.closest('.editor-tag');
+  if (!tag) return;
+  tag.classList.toggle('active');
+  toggleTag(tag.dataset.tag);
+});
+
+// Tint swatches
+tintRow.addEventListener('click', e => {
+  const sw = e.target.closest('.tint-swatch');
+  if (!sw) return;
+  setTint(sw.dataset.tint);
+});
+
+// Refresh list timestamps every minute
+setInterval(() => {
+  if (listView.classList.contains('active')) renderList();
+}, 60000);
+
+/* ══════════════════════════════════════════
+   SEED DATA (first launch only)
+══════════════════════════════════════════ */
+function seedNotes() {
+  if (notes.length > 0) return;
+  notes = [
+    {
+      id: uid(), title: 'Welcome to Notes 2026',
+      content: 'Your personal note-taking space — now with:\n\n→ Dark mode (moon icon, top right)\n→ Swipe left on any card to delete\n→ Color backgrounds per note\n→ Word & character count while editing\n→ Sort by Recent, Created, or A–Z\n→ Duplicate any note\n→ Undo delete (5 seconds)\n→ Keyboard shortcuts: ⌘N new, ⌘S save, Esc back',
+      tags: [], tint: 'sky', pinned: true, createdAt: Date.now() - 3600000, updatedAt: Date.now() - 3600000
+    },
+    {
+      id: uid(), title: 'Q1 Strategy',
+      content: 'Redesign onboarding with progressive disclosure.\nLaunch beta to 500 users by end of month.\nExplore AI integration for smart tagging.',
+      tags: ['ideas','work'], tint: 'none', pinned: false, createdAt: Date.now() - 86400000, updatedAt: Date.now() - 86400000
+    },
+    {
+      id: uid(), title: 'Morning Pages',
+      content: 'Grateful for the quiet morning. The light through the window feels different in February — softer, almost hopeful.\n\nFocus: deep work, less scrolling, more presence.',
+      tags: ['journal','personal'], tint: 'honey', pinned: false, createdAt: Date.now() - 172800000, updatedAt: Date.now() - 172800000
+    },
+    {
+      id: uid(), title: 'Errands',
+      content: '□ Oat milk\n□ Avocados\n□ Sourdough\n□ Call dentist\n□ Pick up dry cleaning',
+      tags: ['todo','personal'], tint: 'sage', pinned: false, createdAt: Date.now() - 259200000, updatedAt: Date.now() - 259200000
+    }
+  ];
+  saveNotes(notes);
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+seedNotes();
+renderList();
+</script>
+</body>
+</html>
